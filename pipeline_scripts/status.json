@@ -1,24 +1,11 @@
 {
   "ig_token_obtained": "2026-11-17",
-  "updated_at": "2026-11-28T22:36:37+00:00",
+  "updated_at": "2026-11-28T23:58:13+00:00",
   "last_post": {
     "outcome": "success",
-    "at": "2026-11-28T22:48:28+00:00",
+    "at": "2026-11-29T00:08:08+00:00",
     "log": [
-      "    slide 1 ok",
-      "    slide 2 ok",
-      "    slide 3 ok",
-      "    slide 4 ok",
-      "    slide 5 ok",
-      "    slide 6 ok",
-      "  waiting for Meta to fetch the slides...",
-      "  grouping them into a carousel...",
-      "  publishing...",
-      "  recorded 4 listing(s) as posted",
-      "  moved out of the queue -> posted_carousels/medicine-health",
-      "  LIVE -- https://www.instagram.com/berry.internships.syd/",
-      "  media id: 17999021088102360",
-      "  next scheduled: Mon 30 Nov -- Technology, Data & AI"
+      "Already posted today (2026-11-29). One a day -- nothing more to do."
     ]
   }
 }
