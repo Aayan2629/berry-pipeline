@@ -1,9 +1,9 @@
 {
   "ig_token_obtained": "2026-11-17",
-  "updated_at": "2026-12-03T19:56:50+00:00",
+  "updated_at": "2026-12-03T20:31:01+00:00",
   "last_post": {
     "outcome": "success",
-    "at": "2026-12-03T20:06:38+00:00",
+    "at": "2026-12-03T20:40:49+00:00",
     "log": [
       "Friday is Law day, but there is nothing waiting in the queue for it.",
       "Scrape and rebuild, or use --now to post another category early."
