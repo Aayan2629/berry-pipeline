@@ -1,24 +1,11 @@
 {
   "ig_token_obtained": "2026-11-17",
-  "updated_at": "2026-12-06T22:55:37+00:00",
+  "updated_at": "2026-12-07T00:36:08+00:00",
   "last_post": {
     "outcome": "success",
-    "at": "2026-12-06T23:06:31+00:00",
+    "at": "2026-12-07T00:45:37+00:00",
     "log": [
-      "    slide 4 ok",
-      "    slide 5 ok",
-      "    slide 6 ok",
-      "    slide 7 ok",
-      "    slide 8 ok",
-      "  waiting for Meta to fetch the slides...",
-      "  grouping them into a carousel...",
-      "    still processing the carousel... (2s)",
-      "  publishing...",
-      "  recorded 6 listing(s) as posted",
-      "  moved out of the queue -> posted_carousels/technology-data-ai-part1",
-      "  LIVE -- https://www.instagram.com/berry.internships.syd/",
-      "  media id: 17928908964446181",
-      "  next scheduled: Wed 09 Dec -- Architecture"
+      "Already posted today (2026-12-07). One a day -- nothing more to do."
     ]
   }
 }
