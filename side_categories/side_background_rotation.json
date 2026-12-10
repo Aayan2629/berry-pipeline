@@ -43,7 +43,9 @@
   "law@2026-W48": "background pics/law/pexels_25578785.jpg",
   "medicine-health@2026-W48": "background pics/campus_15.jpg",
   "medicine-health@2026-W49": "background pics/finance/pexels_32216281.jpg",
-  "architecture@2026-W50": "background pics/engineering/pexels_17382268.jpg"
+  "architecture@2026-W50": "background pics/engineering/pexels_17382268.jpg",
+  "medicine-health@2026-W50": "background pics/engineering/pexels_5504311.jpg",
+  "law@2026-W50": "background pics/law/pexels_29861708.jpg"
  },
  "last_used": {
   "background pics/engineering/pexels_37090943.jpg": 1,
@@ -58,7 +60,7 @@
   "background pics/tech/pexels_31058700.jpg": 10,
   "background pics/law/library_06.jpg": 11,
   "background pics/law/pexels_25578785.jpg": 43,
-  "background pics/law/pexels_29861708.jpg": 13,
+  "background pics/law/pexels_29861708.jpg": 48,
   "background pics/notebook_coffee_13.jpg": 14,
   "background pics/law/library_09.jpg": 15,
   "background pics/desk_laptop_01.jpg": 16,
@@ -90,7 +92,8 @@
   "background pics/library_08.jpg": 42,
   "background pics/campus_15.jpg": 44,
   "background pics/finance/pexels_32216281.jpg": 45,
-  "background pics/engineering/pexels_17382268.jpg": 46
+  "background pics/engineering/pexels_17382268.jpg": 46,
+  "background pics/engineering/pexels_5504311.jpg": 47
  },
- "counter": 46
+ "counter": 48
 }
