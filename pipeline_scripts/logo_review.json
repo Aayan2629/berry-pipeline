@@ -578,5 +578,12 @@
     "count": 1,
     "saw": "Purpose-built technology | Thomson Reuters",
     "confirmed": false
+  },
+  "Small Animal Specialist Hospital": {
+    "domain": "small.com",
+    "why": "small.com answered but says \"\"",
+    "count": 1,
+    "saw": "",
+    "confirmed": false
   }
 }
