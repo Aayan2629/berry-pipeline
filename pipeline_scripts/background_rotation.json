@@ -86,7 +86,8 @@
   "engineering-part1@2026-W51": "background pics/engineering/pexels_17382268.jpg",
   "engineering-part2@2026-W51": "background pics/engineering/pexels_8837715.jpg",
   "technology-data-ai-part1@2026-W51": "background pics/tech/pexels_27920699.jpg",
-  "technology-data-ai-part2@2026-W51": "background pics/tech/pexels_7693229.jpg"
+  "technology-data-ai-part2@2026-W51": "background pics/tech/pexels_7693229.jpg",
+  "technology-data-ai@2026-W51": "background pics/tech/pexels_29283981.jpg"
  },
  "last_used": {
   "background pics/cafe_laptop_11.jpg": 1,
@@ -107,7 +108,7 @@
   "background pics/tech/pexels_7693229.jpg": 93,
   "background pics/engineering/pexels_11116101.jpg": 78,
   "background pics/engineering/pexels_16552840.jpg": 81,
-  "background pics/tech/pexels_29283981.jpg": 70,
+  "background pics/tech/pexels_29283981.jpg": 94,
   "background pics/finance/pexels_17382268.jpg": 88,
   "background pics/finance/pexels_22696774.jpg": 89,
   "background pics/engineering/pexels_6199508.jpg": 82,
@@ -126,5 +127,5 @@
   "background pics/engineering/pexels_5504386.jpg": 65,
   "background pics/engineering/pexels_31039719.jpg": 72
  },
- "counter": 93
+ "counter": 94
 }
