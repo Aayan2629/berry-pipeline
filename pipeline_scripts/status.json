@@ -1,11 +1,12 @@
 {
   "ig_token_obtained": "2026-11-17",
-  "updated_at": "2026-12-18T23:34:47+00:00",
+  "updated_at": "2026-12-19T19:57:29+00:00",
   "last_post": {
     "outcome": "success",
-    "at": "2026-12-18T23:40:21+00:00",
+    "at": "2026-12-19T20:03:35+00:00",
     "log": [
-      "Already posted today (2026-12-19). One a day -- nothing more to do."
+      "Sunday is Medicine & Health day, but there is nothing waiting in the queue for it.",
+      "Scrape and rebuild, or use --now to post another category early."
     ]
   }
 }
