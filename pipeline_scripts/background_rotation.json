@@ -92,7 +92,8 @@
   "business-commerce-marketing-finance-part1@2026-W52": "background pics/finance/pexels_8825142.jpg",
   "business-commerce-marketing-finance-part2@2026-W52": "background pics/finance/pexels_1233262.jpg",
   "engineering@2026-W52": "background pics/engineering/pexels_5504386.jpg",
-  "technology-data-ai@2026-W52": "background pics/tech/pexels_890065.jpg"
+  "technology-data-ai@2026-W52": "background pics/tech/pexels_890065.jpg",
+  "business-commerce-marketing-finance@2026-W52": "background pics/finance/pexels_13045981.jpg"
  },
  "last_used": {
   "background pics/cafe_laptop_11.jpg": 1,
@@ -127,10 +128,10 @@
   "background pics/engineering/pexels_37090943.jpg": 95,
   "background pics/tech/pexels_31058700.jpg": 80,
   "background pics/tech/pexels_7793740.jpg": 83,
-  "background pics/finance/pexels_13045981.jpg": 68,
+  "background pics/finance/pexels_13045981.jpg": 100,
   "background pics/finance/pexels_32216281.jpg": 69,
   "background pics/engineering/pexels_5504386.jpg": 98,
   "background pics/engineering/pexels_31039719.jpg": 72
  },
- "counter": 99
+ "counter": 100
 }
