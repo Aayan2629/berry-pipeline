@@ -75,6 +75,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Without this, a run that waited in the queue starts from the repo as
+          # it was when it was TRIGGERED, not as the run before it left it. On
+          # 31 Dec 2026 that hid a post made minutes earlier and the push at the
+          # end was rejected.
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -282,7 +288,16 @@ jobs:
             echo "nothing changed"
           else
             git commit -m "berry: $(date -u '+%Y-%m-%d %H:%M') run"
-            git push
+            # If main moved while this run was working (a merged PR, say), put
+            # our commit on top of it and try again. A real conflict still
+            # fails loudly: silently picking a side could lose a post record.
+            for try in 1 2 3 4; do
+              if git push origin HEAD:main; then exit 0; fi
+              echo "push $try failed -- fetching the latest main"
+              sleep $((try * 5))
+              git pull --rebase origin main || { git rebase --abort || true; exit 1; }
+            done
+            git push origin HEAD:main
           fi
 
       - name: Keep the slides out of the log
