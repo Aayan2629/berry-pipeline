@@ -7,13 +7,14 @@ every word comes from the listing, and anything the listing does not say is
 left off rather than guessed.
 
 The look: white, a big app-icon logo, centred text, and a colour glow rising
-from the bottom. The glow takes its colour from the company's logo. A company
-with no usable logo gets its initials and its category's glow instead
-(slide_art/bg_*.jpg). The soft shapes (slide_art/glow_*.png) are drawn ahead of
-time because the blur needs a browser and the daily run has none; they are
-only coloured in here.
+from the bottom. Every slide in a post has the same glow as its cover, the
+category's (slide_art/bg_*.jpg), so the post reads as one set. With
+GLOW_FROM = "logo" below, each slide takes its company's colour instead, and
+only a company with no usable logo gets the category's. The soft shapes for
+that (slide_art/glow_*.png) are drawn ahead of time because the blur needs a
+browser and the daily run has none; they are only coloured in here.
 
-To choose a company's glow by hand: add "glow": ["main colour", "second"] to
+To choose a company's glow by hand (GLOW_FROM = "logo"): add "glow": ["main colour", "second"] to
 its entry in slide_art/marks.json, as for TikTok.
 To change the wording, sizes or positions: edit this file.
 To go back to the old white card: SLIDE_STYLE = "card" in poster_template.py.
@@ -37,6 +38,7 @@ WHITE = (255, 255, 255)
 
 MID = 540                   # everything but the bottom line is centred here
 TEXT_W = 880                # how wide text may run
+GLOW_FROM = "category"                        # or "logo", see the top
 ICON, ICON_Y = 240, 112
 COMPANY_Y = 436             # baseline
 TITLE_TOP, TITLE_BOTTOM = 480, 752
@@ -482,13 +484,13 @@ def draw(*, title, company, place, starts=None, closing=None, pay=None,
     starts = starts or from_title
 
     tile = _mark_tile(company_key) or (logo_path and _logo_tile(logo_path))
-    if tile:
+    if tile and GLOW_FROM == "logo":
         # a hand-checked logo can name its colours; otherwise read them off it
         named = (_marks().get(company_key) or {}).get("glow")
         img = _glow([_to_lch(tuple(bytes.fromhex(c))) for c in named] if named
                     else _logo_colours(tile))
-    else:                                     # no logo: the category's colour
-        tile = _initials_tile(initials, ink)
+    else:
+        tile = tile or _initials_tile(initials, ink)
         bg = BACKGROUNDS.get((category or "").strip(), "tech")
         img = Image.open(os.path.join(ART, f"bg_{bg}.jpg")).convert("RGB")
     _place_tile(img, tile)
