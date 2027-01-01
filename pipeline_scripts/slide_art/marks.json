@@ -152,6 +152,7 @@
  "goldman_sachs": {
   "file": "goldmansachs",
   "hex": "7399C6",
+  "scale": 0.84,
   "name": "Goldman Sachs"
  },
  "google": {
