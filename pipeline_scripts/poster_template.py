@@ -577,7 +577,7 @@ def _cached_under_same_name(business_name, slug):
         if not f.endswith(".png"):
             continue
         stem = f[:-4]
-        for suffix in ("_brand", "_seek"):
+        for suffix in ("_ad", "_brand", "_seek"):
             if stem.endswith(suffix):
                 stem = stem[:-len(suffix)]
                 break
@@ -592,7 +592,93 @@ def _cached_under_same_name(business_name, slug):
     return None
 
 
-def _logo_for(business_name, logo_url=None):
+# The best place to find a small company's logo is its own job ad: the company
+# uploaded it, so it is the right company, with no guessing from the name.
+# Indeed and Glassdoor put a link to it in the listing. LinkedIn does not, but
+# the ad names the company's page, and that page names the logo.
+#
+# Each company is looked up once and then kept in logos/. LinkedIn starts
+# refusing when asked too often, so one run asks slowly, a few times at most,
+# and stops at the first refusal. The rest wait for the next day's run.
+LINKEDIN_PER_RUN = 12
+LINKEDIN_PAUSE = 2.0                       # seconds
+MIN_AD_LOGO = 96                           # px; smaller looks blurry on a slide
+_linkedin_left = LINKEDIN_PER_RUN
+_ad_tried = set()                          # don't ask twice in one run
+
+
+def _linkedin_logo_url(company_url):
+    """The logo on a company's public LinkedIn page, or None."""
+    global _linkedin_left
+    m = re.match(r"https?://(?:\w+\.)?linkedin\.com/((?:company|school)/[^/?#]+)",
+                 company_url or "")
+    if not m or _linkedin_left <= 0:
+        return None
+    import html
+    import time
+    import requests
+    _linkedin_left -= 1
+    time.sleep(LINKEDIN_PAUSE)
+    r = requests.get(f"https://www.linkedin.com/{m.group(1)}", timeout=15, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                      "(KHTML, like Gecko) Chrome/130.0 Safari/537.36",
+        "Accept-Language": "en-AU,en"})
+    if r.status_code in (403, 429, 999):
+        print("      LinkedIn asked us to slow down -- no more logos from it today")
+        _linkedin_left = 0
+        return None
+    # A company with no logo gets LinkedIn's own picture here, whose address
+    # has no "company-logo" in it.
+    m = re.search(r'property="og:image"\s+content="([^"]*-logo_[^"]+)"', r.text)
+    return html.unescape(m.group(1)) if r.ok and m else None
+
+
+def _ad_logo(slug, logo_url, company_url):
+    """The logo from the job ad, as a file in logos/, or None."""
+    path = os.path.join(LOGOS_DIR, f"{slug}_ad.png")
+    if os.path.exists(path):
+        return path
+    if slug in _ad_tried:
+        return None
+    _ad_tried.add(slug)
+    try:
+        url = logo_url or _linkedin_logo_url(company_url)
+        if not url:
+            return None
+        import requests
+        from io import BytesIO
+        r = requests.get(url, timeout=15)
+        if r.status_code != 200:
+            return None
+        im = Image.open(BytesIO(r.content)).convert("RGBA")
+        if max(im.size) < MIN_AD_LOGO:
+            return None
+        os.makedirs(LOGOS_DIR, exist_ok=True)
+        im.save(path, "PNG")
+        print(f"      logo from the job ad: {slug} ({im.width}x{im.height})")
+        return path
+    except Exception as e:
+        # no marker file: a bad minute of wifi must not blacklist a company
+        print(f"      couldn't get the ad's logo for {slug} ({type(e).__name__})")
+        return None
+
+
+def _ad_has_logo(job):
+    """True when the ad should lead to a logo, without going to fetch it."""
+    return bool((job.get("company_name") or "").strip()
+                and (job.get("logo_url")
+                     or "linkedin.com/company/" in (job.get("company_url") or "")))
+
+
+def _job_logo(job, business):
+    """The logo for a listing. The ad's own logo is only trusted when the ad
+    was posted by the employer itself, not by an agency or a job board."""
+    own = (job.get("company_name") or "").strip() == (business or "").strip()
+    return _logo_for(business, job.get("logo_url"),
+                     company_url=job.get("company_url"), from_ad=own)
+
+
+def _logo_for(business_name, logo_url=None, company_url=None, from_ad=False):
     """
     Find this company's logo.
 
@@ -615,6 +701,11 @@ def _logo_for(business_name, logo_url=None):
     manual = os.path.join(LOGOS_DIR, f"{slug}.png")
     if os.path.exists(manual):
         return manual
+
+    if from_ad:
+        found = _ad_logo(slug, logo_url, company_url)
+        if found:
+            return found
 
     # A mark already accepted for the SAME company under a slightly different
     # spelling. "SG Fleet" and "SG Fleet AU" are one employer, and the first
@@ -1100,8 +1191,14 @@ def _card_image(job, title, business, location, work_type, pay, closing,
     return img
 
 
+def _has_mark(business):
+    """True when slide_art already has a sharp logo, so none need be fetched."""
+    import job_slide
+    return "_".join(_norm_tokens(business)) in job_slide._marks()
+
+
 def _glow_image(title, business, location, pay, closing, starts, category,
-                 account_handle, filename, logo_url):
+                 account_handle, filename, job):
     """The white slide with a colour glow. See job_slide.py."""
     import job_slide
     n = re.search(r"slide_(\d+)", filename)
@@ -1110,7 +1207,7 @@ def _glow_image(title, business, location, pay, closing, starts, category,
         closing=closing_label(closing)[0] if closing else None, pay=pay,
         category=category, handle=account_handle,
         slide_no=int(n.group(1)) if n else None,
-        logo_path=_logo_for(business, logo_url),
+        logo_path=None if _has_mark(business) else _job_logo(job, business),
         company_key="_".join(_norm_tokens(business)),
         initials=_initials(business or title), ink=palette_for(category)[0])
 
@@ -1148,8 +1245,7 @@ def build_poster(job, out_dir, account_handle="[your account handle]",
     if SLIDE_STYLE == "glow":
         try:
             img = _glow_image(title, business, location, pay, closing, starts,
-                               category, account_handle, filename,
-                               job.get("logo_url"))
+                               category, account_handle, filename, job)
         except Exception as e:
             # A missing font or picture must not cost the day's post.
             print(f"      ! glow slide failed ({type(e).__name__}: {e}) -- "
@@ -1573,7 +1669,7 @@ def build_cover(category, count, out_dir, account_handle="[your account handle]"
                 title, business = job_company(job)
                 companies.append({
                     "key": "_".join(_norm_tokens(business)),
-                    "logo_path": _logo_for(business, job.get("logo_url")),
+                    "logo_path": None if _has_mark(business) else _job_logo(job, business),
                     "initials": _initials(business or title)})
             img = cover_slide.cover(
                 category=category, count=count, n_grad=n_grad,
