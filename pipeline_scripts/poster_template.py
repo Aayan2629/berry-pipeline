@@ -943,9 +943,9 @@ def split_programme_title(title, business):
     return title, business
 
 
-# Which design slides 2 onward use: "glass" (glass_slide.py) or "card", the
+# Which design slides 2 onward use: "glow" (job_slide.py) or "card", the
 # original white card over a photo. The cover and the last slide are separate.
-SLIDE_STYLE = "glass"
+SLIDE_STYLE = "glow"
 
 
 def _card_image(job, title, business, location, work_type, pay, closing,
@@ -1099,12 +1099,12 @@ def _card_image(job, title, business, location, work_type, pay, closing,
     return img
 
 
-def _glass_image(title, business, location, pay, closing, starts, category,
+def _glow_image(title, business, location, pay, closing, starts, category,
                  account_handle, filename, logo_url):
-    """The frosted-glass slide. See glass_slide.py."""
-    import glass_slide
+    """The white slide with a colour glow. See job_slide.py."""
+    import job_slide
     n = re.search(r"slide_(\d+)", filename)
-    return glass_slide.draw(
+    return job_slide.draw(
         title=title, company=business, place=location, starts=starts,
         closing=closing_label(closing)[0] if closing else None, pay=pay,
         category=category, handle=account_handle,
@@ -1139,14 +1139,14 @@ def build_poster(job, out_dir, account_handle="[your account handle]",
         field = "Technology & IT"
 
     img = None
-    if SLIDE_STYLE == "glass":
+    if SLIDE_STYLE == "glow":
         try:
-            img = _glass_image(title, business, location, pay, closing, starts,
+            img = _glow_image(title, business, location, pay, closing, starts,
                                category, account_handle, filename,
                                job.get("logo_url"))
         except Exception as e:
             # A missing font or picture must not cost the day's post.
-            print(f"      ! glass slide failed ({type(e).__name__}: {e}) -- "
+            print(f"      ! glow slide failed ({type(e).__name__}: {e}) -- "
                   f"using the white card instead")
     if img is None:
         img = _card_image(job, title, business, location, work_type, pay,

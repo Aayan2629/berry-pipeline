@@ -1,14 +1,14 @@
 """
-glass_slide.py -- the frosted-glass job slide (slides 2 onward of a carousel)
-=============================================================================
+job_slide.py -- the job slides (slides 2 onward of a carousel)
+==============================================================
 One job per slide, and only what helps someone decide to keep reading: who,
 what, where, and when it starts or closes. Same rule as poster_template.py:
 every word comes from the listing, and anything the listing does not say is
 left off rather than guessed.
 
-The background and the empty glass card are pictures (glass/bg_*.jpg), one per
-category, because real frosted glass needs a browser to render and the daily
-run has none. This file only puts the logo and the text on top.
+The look: white, a big app-icon logo, centred text, and a colour glow rising
+from the bottom. Each category has its own glow (slide_art/bg_*.jpg), drawn
+ahead of time because the soft blur needs a browser and the daily run has none.
 
 To change the wording, sizes or positions: edit this file.
 To go back to the old white card: SLIDE_STYLE = "card" in poster_template.py.
@@ -23,21 +23,23 @@ import re
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GLASS = os.path.join(HERE, "glass")
+ART = os.path.join(HERE, "slide_art")
 FONTS = os.path.join(HERE, "fonts")
 
 INK = (29, 29, 31)
 SOFT = (63, 63, 72)
 WHITE = (255, 255, 255)
 
-X = 136                     # left edge of everything on the card
-TEXT_W = 808                # and how wide text may run before the card ends
-ICON, ICON_Y = 150, 260
-TITLE_Y, TITLE_H = 462, 262
+MID = 540                   # everything but the bottom line is centred here
+TEXT_W = 880                # how wide text may run
+ICON, ICON_Y = 240, 112
+COMPANY_Y = 436             # baseline
+TITLE_TOP, TITLE_BOTTOM = 480, 752
 TITLE_MAX, TITLE_MIN = 104, 50
+FACTS_Y = 836               # baseline of the last row of facts
 # A logo smaller than this would have to be blown up until it is a smudge, so
 # the company's initials are used instead.
-MIN_LOGO_PX = 48
+MIN_LOGO_PX = 96
 
 BACKGROUNDS = {
     "Technology, Data & AI": "tech",
@@ -101,6 +103,8 @@ def tidy_title(title):
 def start_phrase(when):
     """'late October 2026' -> 'Starts late October 2026'. A span such as
     'January to March 2027' is when it runs, so it is shown as it is."""
+    if re.match(r"\s*\d+/\d+", when or ""):
+        return None                 # 12/1/27 could be January or December
     if not when:
         return ""
     when = re.sub(r"^(Early|Mid|Late)\b", lambda m: m.group(0).lower(), when)
@@ -180,7 +184,7 @@ def _lines(text, font, max_w, track):
     return lines + [cur]
 
 
-def _fit_title(text, max_h=TITLE_H):
+def _fit_title(text, max_h):
     """The biggest size at which the WHOLE title fits. Nothing is cut off:
     only a title too long even for the smallest size gets an ellipsis."""
     track, lead = -0.032, 1.05
@@ -262,7 +266,7 @@ def _gradient(rgb):
 
 @functools.lru_cache(maxsize=None)
 def _marks():
-    with open(os.path.join(GLASS, "marks.json"), encoding="utf-8") as f:
+    with open(os.path.join(ART, "marks.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -271,9 +275,9 @@ def _centre(tile, img):
 
 
 def _mark_tile(key):
-    """A hand-checked, sharp logo from glass/marks, or None."""
+    """A hand-checked, sharp logo from slide_art/marks, or None."""
     m = _marks().get(key)
-    path = m and os.path.join(GLASS, "marks", m["file"] + ".png")
+    path = m and os.path.join(ART, "marks", m["file"] + ".png")
     if not m or not os.path.exists(path):
         return None
     rgb = tuple(int(m["hex"][i:i + 2], 16) for i in (0, 2, 4))
@@ -317,7 +321,7 @@ def _logo_tile(path):
 
 def _initials_tile(text, ink):
     tile = _gradient(ink)
-    f = _font(TITLE_FONT, 72 if len(text) > 1 else 88)
+    f = _font(TITLE_FONT, 115 if len(text) > 1 else 140)
     ImageDraw.Draw(tile).text((ICON / 2, ICON / 2 + f.size * 0.36), text,
                               font=f, fill=WHITE, anchor="ms")
     return tile
@@ -325,12 +329,30 @@ def _initials_tile(text, ink):
 
 def _place_tile(img, tile):
     mask = _tile_mask(ICON)
-    for dy, blur, strength in ((14, 18, 0.26), (2, 2, 0.20)):
+    for dy, blur, strength in ((24, 30, 0.26), (3, 4, 0.20)):
         sh = Image.new("L", img.size, 0)
-        sh.paste(mask, (X, ICON_Y + dy))
+        sh.paste(mask, (MID - ICON // 2, ICON_Y + dy))
         sh = sh.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(v * strength))
         img.paste((15, 15, 45), (0, 0), sh)
-    img.paste(tile, (X, ICON_Y), mask)
+    img.paste(tile, (MID - ICON // 2, ICON_Y), mask)
+
+
+def _centred(draw, y, text, font, fill, track=-0.018):
+    _text(draw, MID - _width(text, font, track) / 2, y, text, font, fill, track)
+
+
+def _fact_row(draw, y, parts, font, gap=42):
+    """Sydney | Starts November 2027, centred, with a thin line between."""
+    room = TEXT_W - gap * (len(parts) - 1)
+    used = sum(_width(p, font, -0.018) for p in parts[:-1])
+    parts = parts[:-1] + [_clip(parts[-1], font, room - used)]
+    x = MID - (sum(_width(p, font, -0.018) for p in parts) + gap * (len(parts) - 1)) / 2
+    for i, part in enumerate(parts):
+        if i:
+            draw.line([(x + gap / 2, y - 34), (x + gap / 2, y + 8)], fill=(165, 165, 175), width=2)
+            x += gap
+        _text(draw, x, y, part, font, SOFT)
+        x += _width(part, font, -0.018)
 
 
 # --------------------------------------------------------------------------
@@ -339,7 +361,7 @@ def draw(*, title, company, place, starts=None, closing=None, pay=None,
          company_key="", initials="?", ink=(13, 116, 128)):
     """Draw one slide and return it as a Pillow image. `closing` is the finished phrase ("Closing in 3 days")."""
     bg = BACKGROUNDS.get((category or "").strip(), "tech")
-    img = Image.open(os.path.join(GLASS, f"bg_{bg}.jpg")).convert("RGB")
+    img = Image.open(os.path.join(ART, f"bg_{bg}.jpg")).convert("RGB")
 
     title, from_title = tidy_title(title)
     starts = starts or from_title
@@ -350,47 +372,31 @@ def draw(*, title, company, place, starts=None, closing=None, pay=None,
     d = ImageDraw.Draw(img)
 
     if company:
-        cx = X + ICON + 32
-        room = X + TEXT_W - cx
-        size = next((s for s in (44, 40, 37)
-                     if _width(company, _font(MEDIUM, s), -0.018) <= room), 0)
-        if size:
-            _text(d, cx, ICON_Y + 91, company, _font(MEDIUM, size), INK)
-        else:                                 # a long name gets two lines
-            f = _font(MEDIUM, 37)
-            two = _lines(company, f, room, -0.018) or [company]
-            if len(two) > 2:
-                two = [two[0], " ".join(two[1:])]
-            for i, line in enumerate(two):
-                _text(d, cx, ICON_Y + 66 + i * 46, _clip(line, f, room), f, INK)
+        f = next((f for f in (_font(MEDIUM, s) for s in (42, 38, 34))
+                  if _width(company, f, -0.018) <= TEXT_W), _font(MEDIUM, 34))
+        _centred(d, COMPANY_Y, _clip(company, f, TEXT_W), f, INK)
 
     facts = [x for x in (short_place(place), start_phrase(starts)) if x]
     # Closing first: if the row is too long it is the pay that gets shortened.
     closes = re.sub(r"\s+20\d\d$", "", closing or "")
     more = [x for x in (closes, short_pay(pay)) if x]
     rows = [r for r in (facts, more) if r]
+    extra = 54 * max(0, len(rows) - 1)        # a second row pushes the title up
 
-    f, lines, track, lead = _fit_title(title, TITLE_H if len(rows) < 2 else 236)
-    y = TITLE_Y + f.size * 0.90
+    room = TITLE_BOTTOM - TITLE_TOP - extra
+    f, lines, track, lead = _fit_title(title, room)
+    y = TITLE_TOP + (room - len(lines) * f.size * lead) / 2 + f.size * 0.90
     for line in lines:
-        _text(d, X - 4, y, line, f, INK, track)
+        # a dash left hanging at the end of a centred line looks like a mistake
+        _centred(d, y, re.sub(r"\s+[-\u2013|]$", "", line), f, INK, track)
         y += f.size * lead
 
     f = _font(REGULAR, 42)
-    y = 808 if len(rows) < 2 else 782
-    for row in rows:
-        x = X
-        for i, part in enumerate(row):
-            if i:
-                d.line([(x + 20, y - 34), (x + 20, y + 8)], fill=(140, 140, 155), width=2)
-                x += 42
-            part = _clip(part, f, X + TEXT_W - x)
-            _text(d, x, y, part, f, SOFT)
-            x += _width(part, f, -0.018)
-        y += 56
+    for n, row in enumerate(rows):
+        _fact_row(d, FACTS_Y - extra + 54 * n, row, f)
 
     f = _font(MEDIUM, 29)
-    _text(d, 88, 1002, f"@{handle}", f, WHITE)
+    _text(d, 88, 1002, f"@{handle}", f, INK)
     if slide_no:
         note = f"Link {slide_no} in caption"
         _text(d, 992 - _width(note, f, -0.018), 1002, note, f, WHITE)
