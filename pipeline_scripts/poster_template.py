@@ -935,35 +935,22 @@ def split_programme_title(title, business):
         before, after = before.strip(), after.strip()
         # Only worth splitting when the prefix is a real programme name and
         # what follows can stand on its own as a role.
-        if len(before) >= 18 and len(after) >= 6:
+        # A date is not a role: "Trading System Engineering Internship (C++):
+        # November 2027" went out as a slide titled just "November 2027".
+        is_date = re.fullmatch(r"(?:[A-Za-z]+\s+)?20\d\d(?:\s+\w+)?", after)
+        if len(before) >= 18 and len(after) >= 6 and not is_date:
             return after, (business or before)
     return title, business
 
 
-def build_poster(job, out_dir, account_handle="[your account handle]",
-                 category=None, filename="poster.jpg", write_caption=True,
-                 bg_seed=None):
-    os.makedirs(out_dir, exist_ok=True)
+# Which design slides 2 onward use: "glow" (job_slide.py) or "card", the
+# original white card over a photo. The cover and the last slide are separate.
+SLIDE_STYLE = "glow"
 
-    title = job.get("job_title") or "Job Opportunity"
-    # companyName is the actual employer; business_name is whoever owns the
-    # Seek account, which is how a dozen listings ended up branded "SEEK Grad".
-    # "SEEK Grad" and friends are agency accounts, not the employer --
-    # see NOT_EMPLOYERS in build_carousels.py. Show the logo alone rather
-    # than a company name we would have to invent.
-    business = job.get("company_name") or job.get("business_name") or ""
-    if business.strip().casefold() in {"seek grad", "seek", "seek limited"}:
-            business = ""
-    title, business = split_programme_title(title, business)
-    location = job.get("suburb") or job.get("area") or job.get("region") or ""
-    work_type = job.get("work_type") or ""
-    pay = clean_pay(job.get("pay_range"))
-    closing = find_closing_date(job.get("description_text"))
-    starts = find_start_date(job.get("description_text"))
-    field = category or job.get("job_type") or ""
-    if field.strip().lower() == "other":
-        field = "Technology & IT"
 
+def _card_image(job, title, business, location, work_type, pay, closing,
+                starts, field, category, account_handle, bg_seed):
+    """The original white card over a photo."""
     ink, deep = palette_for(category)
     # bg_seed lets a whole carousel share one photo. Without it each job
     # picks its own, which is right for a standalone poster but makes a
@@ -1109,6 +1096,62 @@ def build_poster(job, out_dir, account_handle="[your account handle]",
     handle = f"@{account_handle}"
     hw = draw.textlength(handle, font=F_PILL)
     draw.text(((W - hw) / 2, H - 62), handle, font=F_PILL, fill=(235, 238, 245))
+    return img
+
+
+def _glow_image(title, business, location, pay, closing, starts, category,
+                 account_handle, filename, logo_url):
+    """The white slide with a colour glow. See job_slide.py."""
+    import job_slide
+    n = re.search(r"slide_(\d+)", filename)
+    return job_slide.draw(
+        title=title, company=business, place=location, starts=starts,
+        closing=closing_label(closing)[0] if closing else None, pay=pay,
+        category=category, handle=account_handle,
+        slide_no=int(n.group(1)) if n else None,
+        logo_path=_logo_for(business, logo_url),
+        company_key="_".join(_norm_tokens(business)),
+        initials=_initials(business or title), ink=palette_for(category)[0])
+
+
+def build_poster(job, out_dir, account_handle="[your account handle]",
+                 category=None, filename="poster.jpg", write_caption=True,
+                 bg_seed=None):
+    os.makedirs(out_dir, exist_ok=True)
+
+    title = job.get("job_title") or "Job Opportunity"
+    # companyName is the actual employer; business_name is whoever owns the
+    # Seek account, which is how a dozen listings ended up branded "SEEK Grad".
+    # "SEEK Grad" and friends are agency accounts, not the employer --
+    # see NOT_EMPLOYERS in build_carousels.py. Show the logo alone rather
+    # than a company name we would have to invent.
+    business = job.get("company_name") or job.get("business_name") or ""
+    if business.strip().casefold() in {"seek grad", "seek", "seek limited"}:
+            business = ""
+    title, business = split_programme_title(title, business)
+    location = job.get("suburb") or job.get("area") or job.get("region") or ""
+    work_type = job.get("work_type") or ""
+    pay = clean_pay(job.get("pay_range"))
+    closing = find_closing_date(job.get("description_text"))
+    starts = find_start_date(job.get("description_text"))
+    field = category or job.get("job_type") or ""
+    if field.strip().lower() == "other":
+        field = "Technology & IT"
+
+    img = None
+    if SLIDE_STYLE == "glow":
+        try:
+            img = _glow_image(title, business, location, pay, closing, starts,
+                               category, account_handle, filename,
+                               job.get("logo_url"))
+        except Exception as e:
+            # A missing font or picture must not cost the day's post.
+            print(f"      ! glow slide failed ({type(e).__name__}: {e}) -- "
+                  f"using the white card instead")
+    if img is None:
+        img = _card_image(job, title, business, location, work_type, pay,
+                          closing, starts, field, category, account_handle,
+                          bg_seed)
 
     poster_path = os.path.join(out_dir, filename)
     _save(img, poster_path)
