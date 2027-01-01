@@ -1,18 +1,11 @@
 {
   "ig_token_obtained": "2026-12-22",
-  "updated_at": "2027-01-01T18:52:57+00:00",
+  "updated_at": "2027-01-01T22:26:26+00:00",
   "last_post": {
     "outcome": "success",
-    "at": "2027-01-01T18:58:43+00:00",
+    "at": "2027-01-01T22:32:14+00:00",
     "log": [
-      "Carousel: engineering",
-      "  These jobs are already on Instagram (post 17948190267096444).",
-      "  Not posting them again -- recording it as posted instead.",
-      "  recorded 2 listing(s) as posted",
-      "  moved out of the queue -> posted_carousels/engineering",
-      "  LIVE -- https://www.instagram.com/berry.internships.syd/",
-      "  media id: 17948190267096444",
-      "  next scheduled: Sun 03 Jan -- Medicine & Health"
+      "Already posted today (2027-01-02). One a day -- nothing more to do."
     ]
   }
 }
