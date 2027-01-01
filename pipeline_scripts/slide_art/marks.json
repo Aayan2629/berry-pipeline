@@ -150,9 +150,9 @@
   "name": "GitLab"
  },
  "goldman_sachs": {
-  "file": "goldmansachs",
-  "hex": "7399C6",
-  "scale": 0.84,
+  "file": "goldmansachs_gs",
+  "hex": "FFFFFF",
+  "scale": 0.66,
   "name": "Goldman Sachs"
  },
  "google": {
