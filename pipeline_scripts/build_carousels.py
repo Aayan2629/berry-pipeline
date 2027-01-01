@@ -674,7 +674,7 @@ def main():
             build_cover(COVER_NAMES.get(category, category),
                         len(chunk), out_dir,
                         account_handle=ACCOUNT_HANDLE, seed=name,
-                        n_grad=n_grad)
+                        n_grad=n_grad, jobs=chunk)
 
             # --- slides 2..N: one job each ---
             caption_links, bio_links = [], []
