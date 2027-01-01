@@ -1,9 +1,9 @@
 {
   "ig_token_obtained": "2026-12-22",
-  "updated_at": "2027-01-01T18:01:41+00:00",
+  "updated_at": "2027-01-01T18:36:32+00:00",
   "last_post": {
     "outcome": "success",
-    "at": "2027-01-01T18:08:07+00:00",
+    "at": "2027-01-01T18:43:15+00:00",
     "log": [
       "  staging 4 slides with Meta...",
       "    slide 1 ok",
@@ -17,7 +17,7 @@
       "  recorded 2 listing(s) as posted",
       "  moved out of the queue -> posted_carousels/engineering",
       "  LIVE -- https://www.instagram.com/berry.internships.syd/",
-      "  media id: 18012876171008851",
+      "  media id: 17948190267096444",
       "  next scheduled: Sun 03 Jan -- Medicine & Health"
     ]
   }
