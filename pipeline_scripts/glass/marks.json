@@ -1,0 +1,363 @@
+{
+ "abbott": {
+  "file": "abbott",
+  "hex": "008FC7",
+  "name": "Abbott"
+ },
+ "accenture": {
+  "file": "accenture",
+  "hex": "A100FF",
+  "name": "Accenture"
+ },
+ "adidas": {
+  "file": "adidas",
+  "hex": "000000",
+  "name": "Adidas"
+ },
+ "adp": {
+  "file": "adp",
+  "hex": "D0271D",
+  "name": "ADP"
+ },
+ "afterpay": {
+  "file": "afterpay",
+  "hex": "B2FCE4",
+  "name": "Afterpay"
+ },
+ "airbnb": {
+  "file": "airbnb",
+  "hex": "FF5A5F",
+  "name": "Airbnb"
+ },
+ "airbus": {
+  "file": "airbus",
+  "hex": "00205B",
+  "name": "Airbus"
+ },
+ "aircall": {
+  "file": "aircall",
+  "hex": "00B388",
+  "name": "Aircall"
+ },
+ "amd": {
+  "file": "amd",
+  "hex": "ED1C24",
+  "name": "AMD"
+ },
+ "apple": {
+  "file": "apple",
+  "hex": "000000",
+  "name": "Apple"
+ },
+ "atlassian": {
+  "file": "atlassian",
+  "hex": "0052CC",
+  "name": "Atlassian"
+ },
+ "bank_of_america": {
+  "file": "bankofamerica",
+  "hex": "012169",
+  "name": "Bank of America"
+ },
+ "barclays": {
+  "file": "barclays",
+  "hex": "00AEEF",
+  "name": "Barclays"
+ },
+ "binance": {
+  "file": "binance",
+  "hex": "F0B90B",
+  "name": "Binance"
+ },
+ "boeing": {
+  "file": "boeing",
+  "hex": "1D439C",
+  "name": "Boeing"
+ },
+ "campaign_monitor": {
+  "file": "campaignmonitor",
+  "hex": "111324",
+  "name": "Campaign Monitor"
+ },
+ "cisco": {
+  "file": "cisco",
+  "hex": "1BA0D7",
+  "name": "Cisco"
+ },
+ "cloudflare": {
+  "file": "cloudflare",
+  "hex": "F38020",
+  "name": "Cloudflare"
+ },
+ "databricks": {
+  "file": "databricks",
+  "hex": "FF3621",
+  "name": "Databricks"
+ },
+ "datadog": {
+  "file": "datadog",
+  "hex": "632CA6",
+  "name": "Datadog"
+ },
+ "dell": {
+  "file": "dell",
+  "hex": "007DB8",
+  "name": "Dell"
+ },
+ "deutsche_bank": {
+  "file": "deutschebank",
+  "hex": "0018A8",
+  "name": "Deutsche Bank"
+ },
+ "dolby": {
+  "file": "dolby",
+  "hex": "000000",
+  "name": "Dolby"
+ },
+ "dropbox": {
+  "file": "dropbox",
+  "hex": "0061FF",
+  "name": "Dropbox"
+ },
+ "fedex": {
+  "file": "fedex",
+  "hex": "4D148C",
+  "name": "FedEx"
+ },
+ "foxtel": {
+  "file": "foxtel",
+  "hex": "EB5205",
+  "name": "Foxtel"
+ },
+ "fujifilm": {
+  "file": "fujifilm",
+  "hex": "FB0020",
+  "name": "Fujifilm"
+ },
+ "fujitsu": {
+  "file": "fujitsu",
+  "hex": "FF0000",
+  "name": "Fujitsu"
+ },
+ "github": {
+  "file": "github",
+  "hex": "181717",
+  "name": "GitHub"
+ },
+ "gitlab": {
+  "file": "gitlab",
+  "hex": "FC6D26",
+  "name": "GitLab"
+ },
+ "goldman_sachs": {
+  "file": "goldmansachs",
+  "hex": "7399C6",
+  "name": "Goldman Sachs"
+ },
+ "google": {
+  "file": "google",
+  "hex": "4285F4",
+  "name": "Google"
+ },
+ "gsk": {
+  "file": "gsk",
+  "hex": "F36633",
+  "name": "GSK"
+ },
+ "hashicorp": {
+  "file": "hashicorp",
+  "hex": "000000",
+  "name": "HashiCorp"
+ },
+ "hsbc": {
+  "file": "hsbc",
+  "hex": "DB0011",
+  "name": "HSBC"
+ },
+ "ikea": {
+  "file": "ikea",
+  "hex": "0058A3",
+  "name": "IKEA"
+ },
+ "infosys": {
+  "file": "infosys",
+  "hex": "007CC3",
+  "name": "Infosys"
+ },
+ "intel": {
+  "file": "intel",
+  "hex": "0071C5",
+  "name": "Intel"
+ },
+ "lenovo": {
+  "file": "lenovo",
+  "hex": "E2231A",
+  "name": "Lenovo"
+ },
+ "marriott": {
+  "file": "marriott",
+  "hex": "A70023",
+  "name": "Marriott"
+ },
+ "mastercard": {
+  "file": "mastercard",
+  "hex": "EB001B",
+  "name": "MasterCard"
+ },
+ "meta": {
+  "file": "meta",
+  "hex": "0467DF",
+  "name": "Meta"
+ },
+ "mongodb": {
+  "file": "mongodb",
+  "hex": "47A248",
+  "name": "MongoDB"
+ },
+ "myob": {
+  "file": "myob",
+  "hex": "7B14EF",
+  "name": "MYOB"
+ },
+ "netflix": {
+  "file": "netflix",
+  "hex": "E50914",
+  "name": "Netflix"
+ },
+ "nike": {
+  "file": "nike",
+  "hex": "111111",
+  "name": "Nike"
+ },
+ "nvidia": {
+  "file": "nvidia",
+  "hex": "76B900",
+  "name": "NVIDIA"
+ },
+ "okta": {
+  "file": "okta",
+  "hex": "007DC1",
+  "name": "Okta"
+ },
+ "palantir": {
+  "file": "palantir",
+  "hex": "101113",
+  "name": "Palantir"
+ },
+ "paypal": {
+  "file": "paypal",
+  "hex": "002991",
+  "name": "PayPal"
+ },
+ "qantas": {
+  "file": "qantas",
+  "hex": "E40000",
+  "name": "Qantas"
+ },
+ "qualcomm": {
+  "file": "qualcomm",
+  "hex": "3253DC",
+  "name": "Qualcomm"
+ },
+ "samsung": {
+  "file": "samsung",
+  "hex": "1428A0",
+  "name": "Samsung"
+ },
+ "sap": {
+  "file": "sap",
+  "hex": "0FAAFF",
+  "name": "SAP"
+ },
+ "siemens": {
+  "file": "siemens",
+  "hex": "009999",
+  "name": "Siemens"
+ },
+ "snowflake": {
+  "file": "snowflake",
+  "hex": "29B5E8",
+  "name": "Snowflake"
+ },
+ "sony": {
+  "file": "sony",
+  "hex": "FFFFFF",
+  "name": "Sony"
+ },
+ "splunk": {
+  "file": "splunk",
+  "hex": "000000",
+  "name": "Splunk"
+ },
+ "spotify": {
+  "file": "spotify",
+  "hex": "1ED760",
+  "name": "Spotify"
+ },
+ "stripe": {
+  "file": "stripe",
+  "hex": "635BFF",
+  "name": "Stripe"
+ },
+ "susquehanna": {
+  "file": "susquehanna",
+  "hex": "005DB9",
+  "name": "Susquehanna",
+  "scale": 0.92
+ },
+ "tata_consultancy": {
+  "file": "tcs",
+  "hex": "000000",
+  "name": "Tata Consultancy Services"
+ },
+ "tiktok": {
+  "file": "tiktok",
+  "hex": "000000",
+  "name": "TikTok"
+ },
+ "toll": {
+  "file": "toll",
+  "hex": "007A68",
+  "name": "Toll"
+ },
+ "uber": {
+  "file": "uber",
+  "hex": "000000",
+  "name": "Uber"
+ },
+ "unilever": {
+  "file": "unilever",
+  "hex": "1F36C7",
+  "name": "Unilever"
+ },
+ "ups": {
+  "file": "ups",
+  "hex": "150400",
+  "name": "UPS"
+ },
+ "visa": {
+  "file": "visa",
+  "hex": "1A1F71",
+  "name": "Visa"
+ },
+ "vmware": {
+  "file": "vmware",
+  "hex": "607078",
+  "name": "VMware"
+ },
+ "vodafone": {
+  "file": "vodafone",
+  "hex": "E60000",
+  "name": "Vodafone"
+ },
+ "xero": {
+  "file": "xero",
+  "hex": "13B5EA",
+  "name": "Xero"
+ },
+ "zoom": {
+  "file": "zoom",
+  "hex": "0B5CFF",
+  "name": "Zoom"
+ }
+}
