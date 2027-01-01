@@ -190,7 +190,7 @@ def build_category(category, tiles):
                      if job_track(j.get("job_title"), j.get("description_text") or "",
                                   j.get("work_type")) == "Graduate Programs")
         pt.build_cover(category, len(chunk), out_dir,
-                       account_handle=bc.ACCOUNT_HANDLE, seed=name, n_grad=n_grad)
+                       account_handle=bc.ACCOUNT_HANDLE, seed=name, n_grad=n_grad, jobs=chunk)
 
         links = []
         for i, job in enumerate(chunk):

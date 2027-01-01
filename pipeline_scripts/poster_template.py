@@ -944,7 +944,8 @@ def split_programme_title(title, business):
 
 
 # Which design slides 2 onward use: "glow" (job_slide.py) or "card", the
-# original white card over a photo. The cover and the last slide are separate.
+# original white card over a photo. The first and last slides follow it too
+# (cover_slide.py), and go back to the old photo ones with "card".
 SLIDE_STYLE = "glow"
 
 
@@ -1114,11 +1115,8 @@ def _glow_image(title, business, location, pay, closing, starts, category,
         initials=_initials(business or title), ink=palette_for(category)[0])
 
 
-def build_poster(job, out_dir, account_handle="[your account handle]",
-                 category=None, filename="poster.jpg", write_caption=True,
-                 bg_seed=None):
-    os.makedirs(out_dir, exist_ok=True)
-
+def job_company(job):
+    """(title, company) for a listing, with agency accounts taken off."""
     title = job.get("job_title") or "Job Opportunity"
     # companyName is the actual employer; business_name is whoever owns the
     # Seek account, which is how a dozen listings ended up branded "SEEK Grad".
@@ -1127,8 +1125,16 @@ def build_poster(job, out_dir, account_handle="[your account handle]",
     # than a company name we would have to invent.
     business = job.get("company_name") or job.get("business_name") or ""
     if business.strip().casefold() in {"seek grad", "seek", "seek limited"}:
-            business = ""
-    title, business = split_programme_title(title, business)
+        business = ""
+    return split_programme_title(title, business)
+
+
+def build_poster(job, out_dir, account_handle="[your account handle]",
+                 category=None, filename="poster.jpg", write_caption=True,
+                 bg_seed=None):
+    os.makedirs(out_dir, exist_ok=True)
+
+    title, business = job_company(job)
     location = job.get("suburb") or job.get("area") or job.get("region") or ""
     work_type = job.get("work_type") or ""
     pay = clean_pay(job.get("pay_range"))
@@ -1541,7 +1547,8 @@ def _chat_bubbles(draw, yy, short, msg, ink, kind_q="internships"):
 
 
 def build_cover(category, count, out_dir, account_handle="[your account handle]",
-                filename="slide_01_cover.jpg", seed="cover", n_grad=0, style=None):
+                filename="slide_01_cover.jpg", seed="cover", n_grad=0, style=None,
+                jobs=None):
     """
     Slide 1 of a carousel: the pitch, shot through a phone viewfinder.
 
@@ -1556,6 +1563,28 @@ def build_cover(category, count, out_dir, account_handle="[your account handle]"
     # show in the bubble underneath.)
     category = COVER_ALIASES.get((category or "").strip(), category)
     ink, deep = palette_for(category)
+
+    # jobs are the listings inside, whose logos go on the cover
+    if SLIDE_STYLE == "glow" and jobs:
+        try:
+            import cover_slide
+            companies = []
+            for job in jobs:
+                title, business = job_company(job)
+                companies.append({
+                    "key": "_".join(_norm_tokens(business)),
+                    "logo_path": _logo_for(business, job.get("logo_url")),
+                    "initials": _initials(business or title)})
+            img = cover_slide.cover(
+                category=category, count=count, n_grad=n_grad,
+                companies=companies, handle=account_handle, ink=ink,
+                name=SHORT_CATEGORY.get(category, category).title())
+            path = os.path.join(out_dir, filename)
+            _save(img, path)
+            return path
+        except Exception as e:
+            print(f"      ! new cover failed ({type(e).__name__}: {e}) -- "
+                  f"using the photo cover instead")
     # A cover is all photo, so it gets far less dimming than a job slide and
     # no blur of its own. The type is protected by the scrims below, which
     # darken only the two bands the type sits in. (On a "soft" week the
@@ -1922,13 +1951,26 @@ ENDCARDS = [endcard_profile, endcard_bar]
 
 def build_endcard(category, out_dir, account_handle="[your account handle]",
                   filename="slide_99_end.jpg", seed="end"):
-    """Pick one of the two and draw it.
+    """The last slide. With the old "card" style, pick one of two and draw it.
 
     Chosen from the carousel's own name rather than at random, so a category
     keeps the same ending every time you rebuild -- a genuinely random pick
     would change the last slide of a carousel that is already sitting in the
     queue waiting to be posted, which is not a surprise you want.
     """
+    if SLIDE_STYLE == "glow":
+        try:
+            import cover_slide
+            img = cover_slide.end(category=category, lead=CTA_LEAD,
+                                  word=CTA_WORD, tail=CTA_TAIL,
+                                  handle=account_handle)
+            os.makedirs(out_dir, exist_ok=True)
+            path = os.path.join(out_dir, filename)
+            _save(img, path)
+            return path
+        except Exception as e:
+            print(f"      ! new last slide failed ({type(e).__name__}: {e}) -- "
+                  f"using the old one instead")
     which = ENDCARDS[sum(ord(c) for c in str(seed)) % len(ENDCARDS)]
     return which(category, out_dir, account_handle=account_handle,
                  filename=filename, seed=seed)
