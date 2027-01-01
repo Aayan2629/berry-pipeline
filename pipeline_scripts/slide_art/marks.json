@@ -313,7 +313,11 @@
  "tiktok": {
   "file": "tiktok",
   "hex": "000000",
-  "name": "TikTok"
+  "name": "TikTok",
+  "glow": [
+   "FE2C55",
+   "25F4EE"
+  ]
  },
  "toll": {
   "file": "toll",
