@@ -49,6 +49,7 @@ USAGE
 """
 
 import os
+import re
 import shutil
 import ssl
 import subprocess
@@ -217,7 +218,15 @@ def upload(carousel_name):
             "of this file.")
     print("  pushed")
 
+    # Ask for the exact commit, not "main". The slides have the same file names
+    # every time, and GitHub can go on serving the last post's pictures under
+    # those names for a few minutes after a push. Meta would fetch those, and
+    # the check below would pass, because an old picture is there too. An
+    # address with the commit in it can only ever be today's slides.
     base = PAGES_BASE if USE_PAGES else RAW_BASE
+    ok, sha = git("rev-parse", "HEAD")
+    if not USE_PAGES and ok and re.fullmatch(r"[0-9a-f]{40}", sha):
+        base = f"https://raw.githubusercontent.com/{GH_USER}/{GH_REPO}/{sha}"
     urls = [f"{base}/slides/{carousel_name}/{f}" for f in slides]
 
     if not wait_for_pages(urls[0]):
