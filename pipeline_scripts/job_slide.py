@@ -75,10 +75,28 @@ _KEEP = re.compile(r"paid|placement|volunt|phd|part[- ]?time|casual|nations|abor
 LONG_TITLE = 45
 
 
+# "2028 | APEJ | Sydney | Engineering Division, Engineering | Summer Analyst":
+# the way Goldman Sachs files its jobs, not the way anyone says them.
+_FILED = re.compile(r"^(20\d\d)\s*\|\s*(?:APEJ|APAC|EMEA|Americas)\s*\|[^|]+\|([^|]+)\|([^|]+)$", re.I)
+
+
+def _plain_title(title):
+    """That example becomes '2028 Summer Analyst, Engineering'."""
+    m = _FILED.match(title)
+    if not m:
+        return title
+    year, team, role = (x.strip() for x in m.groups())
+    division, _, group = (x.strip() for x in team.partition(","))
+    # the wider division adds nothing when the team already says it
+    if group and (re.search(r"\bdivision$", division, re.I) or division.lower() in group.lower()):
+        team = group
+    return f"{year} {role}, {team}"
+
+
 def tidy_title(title):
     """(title, start) -- the role on its own, and the start date if the
     advertiser put one on the end of the title."""
-    t = re.sub(r"\s+", " ", title or "").strip()
+    t = _plain_title(re.sub(r"\s+", " ", title or "").strip())
     start = None
     for _ in range(4):                       # the extras come in any order
         before = t
