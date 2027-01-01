@@ -325,6 +325,11 @@ def _logo_tile(path):
     w, h = flat.size
     corners = [flat.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
     same = all(max(abs(a - b) for a, b in zip(corners[0], c)) < 24 for c in corners)
+    # A square picture that is coloured right to its edges is already an app
+    # icon (a gradient, say): let it fill the tile, not float on white.
+    if (not same and min(w, h) >= MIN_LOGO_PX and max(w, h) <= 1.05 * min(w, h)
+            and all(min(c) < 200 for c in corners)):
+        return flat.resize((ICON, ICON), Image.LANCZOS)
     bg = corners[0] if same else WHITE
     if same:                                  # trim the margin it came with
         diff = ImageChops.difference(flat, Image.new("RGB", flat.size, bg)).convert("L")

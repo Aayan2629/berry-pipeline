@@ -70,7 +70,12 @@ def _has_logo(job):
     """
     business = job.get("company_name") or job.get("business_name") or ""
     try:
-        return bool(poster_template._logo_for(business, job.get("logo_url")))
+        # This sorts every open job, so it must not go and ask LinkedIn about
+        # each one: a logo on the ad is taken on trust here, and fetched only
+        # for the few jobs that make it into the post.
+        return (poster_template._has_mark(business)
+                or poster_template._ad_has_logo(job)
+                or bool(poster_template._logo_for(business, job.get("logo_url"))))
     except Exception:
         # Never let a logo lookup stop a carousel being built.
         return False
