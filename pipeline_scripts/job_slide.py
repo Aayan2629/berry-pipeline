@@ -7,9 +7,14 @@ every word comes from the listing, and anything the listing does not say is
 left off rather than guessed.
 
 The look: white, a big app-icon logo, centred text, and a colour glow rising
-from the bottom. Each category has its own glow (slide_art/bg_*.jpg), drawn
-ahead of time because the soft blur needs a browser and the daily run has none.
+from the bottom. The glow takes its colour from the company's logo. A company
+with no usable logo gets its initials and its category's glow instead
+(slide_art/bg_*.jpg). The soft shapes (slide_art/glow_*.png) are drawn ahead of
+time because the blur needs a browser and the daily run has none; they are
+only coloured in here.
 
+To choose a company's glow by hand: add "glow": ["main colour", "second"] to
+its entry in slide_art/marks.json, as for TikTok.
 To change the wording, sizes or positions: edit this file.
 To go back to the old white card: SLIDE_STYLE = "card" in poster_template.py.
 """
@@ -337,6 +342,96 @@ def _place_tile(img, tile):
     img.paste(tile, (MID - ICON // 2, ICON_Y), mask)
 
 
+# --------------------------------------------------------------------------
+# The glow, in the company's own colours
+# --------------------------------------------------------------------------
+def _to_lch(rgb):
+    """RGB -> OKLCH: lightness, colourfulness, hue. Unlike plain RGB, equal
+    steps here look equal, so a yellow and a navy can be treated alike."""
+    r, g, b = ((c / 255 / 12.92) if c <= 10 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in rgb)
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+    bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            math.hypot(a, bb), math.degrees(math.atan2(bb, a)) % 360)
+
+
+def _from_lch(L, C, h):
+    """OKLCH -> RGB, easing the colourfulness down until the screen can show it."""
+    while True:
+        a, b = C * math.cos(math.radians(h)), C * math.sin(math.radians(h))
+        l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+        m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+        s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+        lin = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+               -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+               -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+        if C < 0.004 or all(-0.0005 <= c <= 1.0005 for c in lin):
+            return tuple(round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055))
+                         for c in (min(1, max(0, c)) for c in lin))
+        C *= 0.96
+
+
+def _logo_colours(tile):
+    """The one or two main colours in a logo, strongest first. Empty for a
+    logo that is only black, white or grey."""
+    small = tile.convert("RGB").resize((48, 48), Image.LANCZOS)
+    bins = {}
+    for n, rgb in small.getcolors(48 * 48):
+        L, C, h = _to_lch(rgb)
+        if C < 0.05:
+            continue
+        b = bins.setdefault(int(h // 20), [0, 0, 0, 0, 0])
+        w = n * C
+        b[0] += w; b[1] += w * L; b[2] += w * C
+        b[3] += w * math.cos(math.radians(h)); b[4] += w * math.sin(math.radians(h))
+    if sum(b[0] for b in bins.values()) < 48 * 48 * 0.004:
+        return []
+    best = sorted(bins.values(), key=lambda b: -b[0])
+    found = [(b[1] / b[0], b[2] / b[0], math.degrees(math.atan2(b[4], b[3])) % 360, b[0]) for b in best]
+    main = found[0]
+    other = next((f for f in found[1:] if f[3] > main[3] * 0.25
+                  and 50 < abs((f[2] - main[2] + 180) % 360 - 180)), None)
+    return [main[:3]] + ([other[:3]] if other else [])
+
+
+def _glow_colours(colours):
+    """Four colours for the glow, palest to deepest."""
+    if not colours:                           # black and white logos: graphite
+        return [_from_lch(L, C, 265) for L, C in ((0.86, .012), (0.72, .016), (0.50, .02), (0.32, .02))]
+    (L, C, h), (_, C2, h2) = colours[0], colours[-1]
+    C, C2 = max(C, 0.13), max(C2, 0.13)
+    if len(colours) == 2:                     # two-colour logo: one at each end
+        return [_from_lch(0.84, min(C2, .14), h2), _from_lch(0.80, min(C, .13), h),
+                _from_lch(0.58, min(C * 1.1, .22), h), _from_lch(0.40, min(C, .16), h)]
+    # One colour: the pale end leans towards its neighbour, the way light does,
+    # so blue opens out to cyan, red to orange and green to lime.
+    if 50 < h < 120:                          # yellow deepens to amber, not green
+        h2, h = h, h - 30
+    else:
+        lean = 28 if h <= 50 else -20 if h < 240 else -45 if h < 290 else 25
+        h2 = h + lean
+    return [_from_lch(0.88, .12, h2), _from_lch(0.77, .15, (h + h2) / 2),
+            _from_lch(0.57, min(C * 1.15, .23), h), _from_lch(0.40, min(C, .17), h)]
+
+
+def _glow(colours):
+    size = (1080, 1080)
+    img = Image.new("RGB", size, WHITE)
+    cover = Image.new("L", size, 0)
+    for i, rgb in enumerate(_glow_colours(colours), 1):
+        mask = Image.open(os.path.join(ART, f"glow_{i}.png")).convert("L").resize(size, Image.BICUBIC)
+        img.paste(rgb, (0, 0), mask)
+        cover = ImageChops.lighter(cover, mask)
+    # a little grain, or the smooth fades show as stripes once compressed;
+    # only on the glow, so the white stays clean
+    grain = ImageChops.add(img, Image.effect_noise(size, 5).convert("RGB"), 1, -128)
+    img.paste(grain, (0, 0), cover)
+    return img
+
+
 def _centred(draw, y, text, font, fill, track=-0.018):
     _text(draw, MID - _width(text, font, track) / 2, y, text, font, fill, track)
 
@@ -360,14 +455,19 @@ def draw(*, title, company, place, starts=None, closing=None, pay=None,
          category=None, handle="", slide_no=None, logo_path=None,
          company_key="", initials="?", ink=(13, 116, 128)):
     """Draw one slide and return it as a Pillow image. `closing` is the finished phrase ("Closing in 3 days")."""
-    bg = BACKGROUNDS.get((category or "").strip(), "tech")
-    img = Image.open(os.path.join(ART, f"bg_{bg}.jpg")).convert("RGB")
-
     title, from_title = tidy_title(title)
     starts = starts or from_title
 
-    tile = _mark_tile(company_key) or (logo_path and _logo_tile(logo_path)) \
-        or _initials_tile(initials, ink)
+    tile = _mark_tile(company_key) or (logo_path and _logo_tile(logo_path))
+    if tile:
+        # a hand-checked logo can name its colours; otherwise read them off it
+        named = (_marks().get(company_key) or {}).get("glow")
+        img = _glow([_to_lch(tuple(bytes.fromhex(c))) for c in named] if named
+                    else _logo_colours(tile))
+    else:                                     # no logo: the category's colour
+        tile = _initials_tile(initials, ink)
+        bg = BACKGROUNDS.get((category or "").strip(), "tech")
+        img = Image.open(os.path.join(ART, f"bg_{bg}.jpg")).convert("RGB")
     _place_tile(img, tile)
     d = ImageDraw.Draw(img)
 
